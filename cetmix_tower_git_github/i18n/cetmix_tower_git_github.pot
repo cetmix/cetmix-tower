@@ -14,13 +14,63 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: cetmix_tower_git_github
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_git_github.cx_tower_git_github_sync_wizard_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: cetmix_tower_git_github
 #: model:ir.model,name:cetmix_tower_git_github.model_cx_tower_git_remote
 msgid "Cetmix Tower Git Remote"
 msgstr ""
 
 #. module: cetmix_tower_git_github
+#: model:ir.model,name:cetmix_tower_git_github.model_cx_tower_git_repo
+msgid "Cetmix Tower Git Repository"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model,name:cetmix_tower_git_github.model_cx_tower_git_repo_owner
+msgid "Cetmix Tower Git Repository Owner"
+msgstr ""
+
+#. module: cetmix_tower_git_github
 #: model:ir.model,name:cetmix_tower_git_github.model_res_config_settings
 msgid "Config Settings"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#. odoo-python
+#: code:addons/cetmix_tower_git_github/models/cx_tower_git_repo.py:0
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_git_github.cx_tower_git_github_sync_wizard_view_form
+msgid "Confirm GitHub owner id"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model,name:cetmix_tower_git_github.model_cx_tower_git_github_sync_wizard
+msgid "Confirm GitHub owner id overwrite"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard__create_uid
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard_line__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard__create_date
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard_line__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard__display_name
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard_line__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard_line__fetched_github_owner_ref
+msgid "Fetched Github Owner Ref"
 msgstr ""
 
 #. module: cetmix_tower_git_github
@@ -37,7 +87,23 @@ msgstr ""
 #. module: cetmix_tower_git_github
 #. odoo-python
 #: code:addons/cetmix_tower_git_github/models/cx_tower_git_remote.py:0
+#: code:addons/cetmix_tower_git_github/models/cx_tower_git_repo.py:0
 msgid "GitHub could not be reached."
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model,name:cetmix_tower_git_github.model_cx_tower_git_github_sync_wizard_line
+msgid "GitHub owner id confirmation line"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,help:cetmix_tower_git_github.field_cx_tower_git_repo_owner__github_owner_ref
+msgid "GitHub owner id returned by GitHub. Not shown in the UI."
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,help:cetmix_tower_git_github.field_cx_tower_git_repo__github_repo_ref
+msgid "GitHub repository id returned by GitHub. Not shown in the UI."
 msgstr ""
 
 #. module: cetmix_tower_git_github
@@ -49,7 +115,69 @@ msgstr ""
 #. module: cetmix_tower_git_github
 #. odoo-python
 #: code:addons/cetmix_tower_git_github/models/cx_tower_git_remote.py:0
+#: code:addons/cetmix_tower_git_github/models/cx_tower_git_repo.py:0
 msgid "GitHub returned an unexpected response."
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_repo_owner__github_owner_ref
+msgid "Github Owner Ref"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_repo__github_repo_ref
+msgid "Github Repo Ref"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard__id
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard_line__id
+msgid "ID"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard__write_uid
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard__write_date
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard_line__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard__line_ids
+msgid "Line"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#. odoo-python
+#: code:addons/cetmix_tower_git_github/models/cx_tower_git_repo.py:0
+msgid "No GitHub API secret is configured for this repository."
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_git_github.cx_tower_git_github_sync_wizard_view_form
+msgid "Overwrite"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard_line__owner_id
+msgid "Owner"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.actions.server,name:cetmix_tower_git_github.cx_tower_git_repo_git_github_sync_action
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_git_github.cx_tower_git_repo_view_form_github
+msgid "Read from GitHub"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_repo__secret_id
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_repo_owner__secret_id
+msgid "Secret"
 msgstr ""
 
 #. module: cetmix_tower_git_github
@@ -60,8 +188,44 @@ msgid ""
 msgstr ""
 
 #. module: cetmix_tower_git_github
+#: model:ir.model.fields,help:cetmix_tower_git_github.field_cx_tower_git_repo_owner__secret_id
+msgid ""
+"Secret sent when listing branches, pull requests, and commits for "
+"repositories of this owner, and when reading the GitHub repository id. Used "
+"when the repository Secret is empty. When this is also empty, Tower uses the"
+" GitHub API Secret from General Settings. Reading the GitHub id uses only a "
+"global value of the chosen secret. A value set for a server or a partner is "
+"not used for that read. Head autocomplete still uses the server and partner "
+"when they are known. Private HTTPS clone URLs still use $GITHUB_TOKEN."
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard_line__stored_github_owner_ref
+msgid "Stored Github Owner Ref"
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_git_github.cx_tower_git_github_sync_wizard_view_form
+msgid ""
+"The stored GitHub owner id differs from GitHub for the\n"
+"                    owners below. Overwrite replaces the stored value.\n"
+"                    Cancel leaves it unchanged. The repository id and\n"
+"                    private flag were already updated."
+msgstr ""
+
+#. module: cetmix_tower_git_github
 #: model_terms:ir.ui.view,arch_db:cetmix_tower_git_github.res_config_settings_view_form
 msgid ""
 "Used when a repository has no Secret of its own. Be careful about the scope "
 "of the token."
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,help:cetmix_tower_git_github.field_cx_tower_git_repo__secret_id
+msgid "When empty, the owner Secret is used, then the GitHub API Secret."
+msgstr ""
+
+#. module: cetmix_tower_git_github
+#: model:ir.model.fields,field_description:cetmix_tower_git_github.field_cx_tower_git_github_sync_wizard_line__wizard_id
+msgid "Wizard"
 msgstr ""
