@@ -3,7 +3,7 @@
 {
     "name": "Cetmix Tower Git GitHub",
     "summary": "List GitHub branches, pull requests, and commits on a Git remote",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "development_status": "Beta",
     "category": "Productivity",
     "website": "https://tower.cetmix.com",
