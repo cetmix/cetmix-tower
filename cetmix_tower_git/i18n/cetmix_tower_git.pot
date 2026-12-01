@@ -983,14 +983,6 @@ msgid "Owner"
 msgstr ""
 
 #. module: cetmix_tower_git
-#: model:ir.model.fields,help:cetmix_tower_git.field_cx_tower_git_repo_owner__secret_id
-msgid ""
-"Owner-specific secret. Not currently used: private HTTPS URLs use "
-"environment placeholders ($GITHUB_TOKEN, $GITLAB_TOKEN_NAME:$GITLAB_TOKEN, "
-"$BITBUCKET_TOKEN)."
-msgstr ""
-
-#. module: cetmix_tower_git
 #: model:ir.model.fields,field_description:cetmix_tower_git.field_cx_tower_jet_clone_wizard__parent_git_project_id
 msgid "Parent Git Project"
 msgstr ""
@@ -1260,11 +1252,15 @@ msgid "Secret"
 msgstr ""
 
 #. module: cetmix_tower_git
-#: model:ir.model.fields,help:cetmix_tower_git.field_cx_tower_git_repo__secret_id
+#: model:ir.model.fields,help:cetmix_tower_git.field_cx_tower_git_repo_owner__secret_id
 msgid ""
-"Secret sent when listing branches, pull requests, and commits for this "
-"repository. When empty, Tower uses the GitHub API Secret from General "
-"Settings. Private HTTPS clone URLs still use $GITHUB_TOKEN."
+"Secret sent when listing branches, pull requests, and commits for "
+"repositories of this owner, and when reading the GitHub repository id. Used "
+"when the repository Secret is empty. When this is also empty, Tower uses the"
+" GitHub API Secret from General Settings. Reading the GitHub id uses only a "
+"global value of the chosen secret. A value set for a server or a partner is "
+"not used for that read. Head autocomplete still uses the server and partner "
+"when they are known. Private HTTPS clone URLs still use $GITHUB_TOKEN."
 msgstr ""
 
 #. module: cetmix_tower_git
@@ -1348,6 +1344,11 @@ msgstr ""
 #. module: cetmix_tower_git
 #: model:ir.model.fields,help:cetmix_tower_git.field_cx_tower_git_project__user_ids
 msgid "Users who can view this record"
+msgstr ""
+
+#. module: cetmix_tower_git
+#: model:ir.model.fields,help:cetmix_tower_git.field_cx_tower_git_repo__secret_id
+msgid "When empty, the owner Secret is used, then the GitHub API Secret."
 msgstr ""
 
 #. module: cetmix_tower_git
