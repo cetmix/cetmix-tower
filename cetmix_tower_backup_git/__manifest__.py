@@ -3,7 +3,7 @@
 {
     "name": "Cetmix Tower Backup Git",
     "summary": "Capture and restore Jet Git Projects with backups",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "category": "Productivity",
     "license": "AGPL-3",
     "author": "Cetmix",

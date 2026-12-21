@@ -1,3 +1,15 @@
+## 18.0.4.3.0 (2026-12-21)
+
+- Features: Add optional durable Jet backups and Git Project snapshots, with restore into a
+  new Jet, Root-only configuration, scheduled and command triggers, waypoint
+  integration, deletion plans and retention.
+
+  Breaking external API change: start(), finish() and record() on flight-plan and
+  command logs are now private to in-process Python. XML-RPC/JSON-RPC scripts must
+  use supported execution methods instead of creating or finishing logs directly.
+  Jet create_backup() is also private to in-process callers. (5711)
+
+
 ## 18.0.4.2.0 (2026-11-17)
 
 - Features: Python commands get flight_plan_log, the log of the flight plan they run in, to read the results of the previous lines. Extra keyword arguments of a command run now reach the Python command evaluation context, so that other modules can add their own objects to it. (5573)
