@@ -1,0 +1,873 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* cetmix_tower_backup
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup_template.py:0
+msgid "A Backup Template with backups cannot change its Jet Template."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet.py:0
+msgid "A Jet being restored from a backup cannot be deleted."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet.py:0
+msgid "A Jet with a backup operation in progress cannot be deleted."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet_waypoint_template.py:0
+msgid "A backup waypoint cannot have separate Create or Delete flight plans."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup.py:0
+msgid "A backup with an operation in progress cannot be deleted."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_command.py:0
+msgid "A command with backup logs must keep Root access level."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet_waypoint.py:0
+msgid "A destination waypoint cannot be deleted."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_plan.py:0
+msgid "A flight plan with backup logs must keep Root access level."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_command.py:0
+msgid "A helper shortcut to the Cetmix Tower backups model"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_plan.py:0
+msgid "A plan in a running backup execution tree cannot be deleted."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_server.py:0
+msgid "A server with a backup operation in progress cannot be deleted."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_scheduled_task__action
+msgid "Action"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_jet__active_backup_id
+msgid "Active Backup"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup__metadata
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup__metadata_text
+msgid "Additional metadata for this record"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__value_char
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__value_char
+msgid ""
+"Automatically populated from selected option. Manual edits will be "
+"overwritten when option changes."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__available_variable_ids
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__backup_available_variable_ids
+msgid "Available Variables, backup"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__available_variable_ids
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__restore_available_variable_ids
+msgid "Available Variables, restore"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.actions.act_window,name:cetmix_tower_backup.cx_tower_backup_create_wizard_action
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_create_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_jet_view_form
+msgid "Back Up"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_backup_create_wizard
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_create_wizard_view_form
+msgid "Back Up Jet"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__backup_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__backup_ids
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_jet_waypoint__backup_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_plan_log__backup_id
+#: model:ir.model.fields.selection,name:cetmix_tower_backup.selection__cx_tower_plan_log__backup_operation__backup
+#: model:ir.model.fields.selection,name:cetmix_tower_backup.selection__cx_tower_scheduled_task__action__backup
+msgid "Backup"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_jet__backup_count
+msgid "Backup Count"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_backup_create_wizard_variable_line
+msgid "Backup Create Custom Value"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__plan_backup_id
+msgid "Backup Flight Plan"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_plan_log__backup_operation
+msgid "Backup Operation"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_backup_restore_wizard_variable_line
+msgid "Backup Restore Custom Value"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__backup_size
+msgid "Backup Size (MB)"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__backup_template_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__backup_template_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__backup_template_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_command__backup_template_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_jet_template__backup_template_ids
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_jet_waypoint_template__backup_template_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_scheduled_task__backup_template_id
+msgid "Backup Template"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_server.py:0
+msgid "Backup Template is not set."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet.py:0
+msgid "Backup Template was not found."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.actions.act_window,name:cetmix_tower_backup.cx_tower_backup_template_action
+#: model:ir.ui.menu,name:cetmix_tower_backup.cx_tower_backup_template_menu
+msgid "Backup Templates"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_plan_log__backup_token
+msgid "Backup Token"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup__url
+msgid "Backup URL supplied by a Tower command."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_server.py:0
+msgid "Backup creation failed."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_scheduled_task.py:0
+msgid "Backup failed for Jet '%(jet)s'; inspect its plan log."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_plan.py:0
+msgid ""
+"Backup flight plans and every command and sub-plan they use must have Root "
+"access level."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_jet__active_backup_id
+msgid "Backup operation reserving this Jet against new lifecycle actions."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_scheduled_task.py:0
+msgid "Backup tasks can target Jets only."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.actions.act_window,name:cetmix_tower_backup.cx_tower_backup_action
+#: model:ir.ui.menu,name:cetmix_tower_backup.cx_tower_backup_menu
+#: model:ir.ui.menu,name:cetmix_tower_backup.cx_tower_backup_settings_menu
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_jet_template_view_form
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_jet_view_form
+msgid "Backups"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup__reference
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup_template__reference
+msgid ""
+"Can contain English letters, digits and '_'. Leave blank to autogenerate"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_create_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_restore_wizard_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_backup
+msgid "Cetmix Tower Backup"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_backup_template
+msgid "Cetmix Tower Backup Template"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_command
+msgid "Cetmix Tower Command"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_command_log
+msgid "Cetmix Tower Command Log"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_plan
+msgid "Cetmix Tower Flight Plan"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_plan_line
+msgid "Cetmix Tower Flight Plan Line"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_plan_log
+msgid "Cetmix Tower Flight Plan Log"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_jet
+msgid "Cetmix Tower Jet"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_jet_template
+msgid "Cetmix Tower Jet Template"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_jet_waypoint
+msgid "Cetmix Tower Jet Waypoint"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_jet_waypoint_template
+msgid "Cetmix Tower Jet Waypoint Template"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_server
+msgid "Cetmix Tower Server"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.actions.server,name:cetmix_tower_backup.ir_cron_backup_cleanup_ir_actions_server
+msgid "Cetmix Tower: Backup clean-up"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_server.py:0
+msgid "Command log is required for Create Backup commands."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__created_from_command_log_id
+msgid "Created From Command Log"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__create_uid
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__create_uid
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__create_uid
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__create_uid
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__create_uid
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__create_date
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__create_date
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__create_date
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__create_date
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__create_date
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_command.py:0
+msgid "Current Cetmix Tower backup this command is running for"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__line_ids
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__line_ids
+msgid "Custom Values"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__custom_variable_values
+msgid "Custom Variable Values"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields.selection,name:cetmix_tower_backup.selection__cx_tower_plan_log__backup_operation__delete
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_form
+msgid "Delete"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__plan_delete_id
+msgid "Delete Flight Plan"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__delete_requested
+msgid "Delete Requested"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__delete_warning
+msgid "Delete Warning"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup.py:0
+msgid "Delete the waypoint instead of its linked backup."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields.selection,name:cetmix_tower_backup.selection__cx_tower_backup__state__deleting
+msgid "Deleting"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields.selection,name:cetmix_tower_backup.selection__cx_tower_backup__state__delete_failed
+msgid "Deletion Failed"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_form
+msgid "Deletion is queued until the Delete flight plan can run."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__display_name
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__display_name
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__display_name
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__display_name
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__display_name
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields.selection,name:cetmix_tower_backup.selection__cx_tower_backup__state__done
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_search
+msgid "Done"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup_template.py:0
+msgid "Each custom variable may be supplied only once."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__environment_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__environment_id
+msgid "Environment"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__env_required
+msgid "Every new Jet created from this template must have an environment"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_scheduled_task.py:0
+msgid "Every target Jet must belong to the Backup Template's Jet Template."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields.selection,name:cetmix_tower_backup.selection__cx_tower_backup__state__failed
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_search
+msgid "Failed"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.actions.server,name:cetmix_tower_backup.cx_tower_backup_force_delete_action
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_form
+msgid "Force Delete"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_search
+msgid "Group By"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_command_log__has_backup_values
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_plan_log__has_backup_values
+msgid "Has Backup Values"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__id
+msgid "ID"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__jet_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__jet_id
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_search
+msgid "Jet"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__jet_template_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__jet_template_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__jet_template_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__jet_template_id
+msgid "Jet Template"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_server.py:0
+msgid "Jet for which command is run is not found."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__keep_last
+msgid "Keep Last"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.constraint,message:cetmix_tower_backup.constraint_cx_tower_backup_template_keep_last_nonnegative
+msgid "Keep last cannot be negative."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup_template__keep_last
+msgid "Keep this many successful backups per Jet. 0 keeps all."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__write_uid
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__write_uid
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__write_uid
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__write_uid
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__write_uid
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__write_date
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__write_date
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__write_date
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__write_date
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__write_date
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_template_view_form
+msgid "Leave blank to autogenerate"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_create_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_restore_wizard_view_form
+msgid "Leave blank to generate"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup_create_wizard__name
+msgid "Leave blank to generate a backup name."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__metadata
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_form
+msgid "Metadata"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__metadata_text
+msgid "Metadata Text"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__name
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard__name
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__name
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__name
+msgid "Name"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup.py:0
+msgid ""
+"No Jet or server is left to run the Delete flight plan. Deleting this backup"
+" removes only the record; stored data stays."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__note
+msgid "Note"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet_waypoint.py:0
+msgid "Only a draft waypoint can be prepared."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup.py:0
+msgid "Only a successful backup can be restored."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup.py:0
+msgid "Only backups in Deletion Failed can be force deleted."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__operation_token
+msgid "Operation Token"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__option_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__option_id
+msgid "Option"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__plan_log_ids
+msgid "Plan Log"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_form
+msgid "Plan Logs"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__reference
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__reference
+msgid "Reference"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_form
+msgid "Remove this backup record without deleting remote data?"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__required
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__required
+msgid "Required"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__env_required
+msgid "Requires Environment"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.actions.act_window,name:cetmix_tower_backup.cx_tower_backup_restore_wizard_action
+#: model:ir.model.fields.selection,name:cetmix_tower_backup.selection__cx_tower_plan_log__backup_operation__restore
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_restore_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_form
+msgid "Restore"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_backup_restore_wizard
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_restore_wizard_view_form
+msgid "Restore Backup"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__plan_restore_id
+msgid "Restore Flight Plan"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields.selection,name:cetmix_tower_backup.selection__cx_tower_backup__state__running
+msgid "Running"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model,name:cetmix_tower_backup.model_cx_tower_scheduled_task
+msgid "Scheduled Task"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup_template.py:0
+msgid "Select a variable available on the Backup Template."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup_template.py:0
+msgid "Select an option belonging to the custom variable."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__server_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__server_id
+msgid "Server"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup__backup_size
+msgid "Size supplied by a Tower command in MB (1 MB = 1,048,576 bytes)."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_scheduled_task.py:0
+msgid "Some Jets were skipped because you cannot access them."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__state
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__state_id
+msgid "State"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__state_domain
+msgid "State Domain"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_backup.cx_tower_backup_view_search
+msgid "Template"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup_create_wizard__jet_template_id
+msgid "Template that this jet is based on"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet.py:0
+msgid "The Backup Template does not belong to this Jet Template."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet_waypoint_template.py:0
+msgid "The Backup Template must belong to the same Jet Template."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup.py:0
+msgid "The Delete plan is already running; try again later."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup.py:0
+msgid "The Jet Template refused creation of the restored Jet."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup.py:0
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet.py:0
+msgid "The Jet is busy with another action."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup.py:0
+msgid "The backup's Jet Template must be installed on the destination server."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet.py:0
+msgid ""
+"The triggering command is not a running Create Backup command of this Jet."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet.py:0
+msgid "The waypoint does not belong to this Jet."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_jet_waypoint.py:0
+msgid "These waypoints could not be deleted now, try again later: %(names)s"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_backup.py:0
+msgid "This backup is queued for deletion."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__variable_type
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__variable_type
+msgid "Type"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__url
+msgid "URL"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/models/cx_tower_scheduled_task.py:0
+msgid "Unable to back up Jet '%(jet)s': %(error)s"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__value_char
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__value_char
+msgid "Value"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__variable_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__variable_id
+msgid "Variable"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__variable_value_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__variable_value_id
+msgid "Variable Value"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__variable_values
+msgid "Variable Values"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup_create_wizard__available_variable_ids
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup_template__backup_available_variable_ids
+msgid "Variables offered in the Back Up dialog. Empty allows none."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup_restore_wizard__available_variable_ids
+#: model:ir.model.fields,help:cetmix_tower_backup.field_cx_tower_backup_template__restore_available_variable_ids
+msgid "Variables offered in the Restore dialog. Empty allows none."
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup__waypoint_ids
+msgid "Waypoint"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_create_wizard_variable_line__wizard_id
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_restore_wizard_variable_line__wizard_id
+msgid "Wizard"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#: model:ir.model.fields,field_description:cetmix_tower_backup.field_cx_tower_backup_template__yaml_code
+msgid "Yaml Code"
+msgstr ""
+
+#. module: cetmix_tower_backup
+#. odoo-python
+#: code:addons/cetmix_tower_backup/tests/test_backup.py:0
+msgid "failure after snapshot"
+msgstr ""
