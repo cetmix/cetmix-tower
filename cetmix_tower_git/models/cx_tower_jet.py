@@ -147,15 +147,19 @@ class CxTowerJet(models.Model):
     def unlink(self):
         """Delete Jets and orphan Git Projects that no record uses.
 
+        Both are deleted in one savepoint, so a failed project deletion
+        keeps the Jets and their secret values.
+
         Returns:
             bool: Result of ``super().unlink()``.
         """
         projects = self.git_project_id
-        res = super().unlink()
-        for project in projects.exists():
-            project_sudo = project.sudo()
-            if project_sudo._is_orphan_git_project():
-                project_sudo.unlink()
+        with self.env.cr.savepoint():
+            res = super().unlink()
+            for project in projects.exists():
+                project_sudo = project.sudo()
+                if project_sudo._is_orphan_git_project():
+                    project_sudo.unlink()
         return res
 
     def _git_project_from_val(self, value):
