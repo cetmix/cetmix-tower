@@ -1,3 +1,8 @@
+## 18.0.4.2.0 (2026-12-23)
+
+- Features: Head suggestions on the jet form use the jet's own secret value for the repository API token. A Git project with a single jet uses that jet's value too. (5727)
+
+
 ## 18.0.4.0.1 (2026-11-10)
 
 - Bugfixes: The Jet Create and Clone wizards list branches, pull requests, and commits for Head. (5719) (5719)
