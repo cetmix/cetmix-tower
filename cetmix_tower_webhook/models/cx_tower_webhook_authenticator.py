@@ -138,12 +138,14 @@ class CxTowerWebhookAuthenticator(models.Model):
         res.update(super()._get_python_eval_odoo_objects(**kwargs))
         return res
 
-    def authenticate(self, raise_on_error=True, **kwargs):
+    def authenticate(self, raise_on_error=True, known_secrets=None, **kwargs):
         """
         Run the authenticator code and return result.
 
         Args:
             raise_on_error (bool): Raise ValidationError on error if True.
+            known_secrets (list): Secret values to mask in the result
+                in addition to the ones used in the authenticator code.
             kwargs: Additional variables passed to the code context, e.g.:
                 - "headers": request headers (dict)
                 - "raw_data": request body (bytes)
@@ -160,6 +162,7 @@ class CxTowerWebhookAuthenticator(models.Model):
         try:
             result = self._run_webhook_eval_code(
                 self.code,
+                known_secrets=known_secrets,
                 context_extra={
                     "headers": kwargs.get("headers"),
                     "raw_data": kwargs.get("raw_data"),

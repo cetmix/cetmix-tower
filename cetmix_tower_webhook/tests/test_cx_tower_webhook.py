@@ -95,7 +95,7 @@ class TestCetmixTowerWebhook(CetmixTowerWebhookCommon):
         """
         Test that webhook executes as specified user
         """
-        test_user = self.env.ref("base.user_demo")
+        test_user = self.webhook_user
         self.simple_webhook.user_id = test_user
         self.simple_webhook.write(
             {"code": "result = {'exit_code': 0, 'message': user.login}"}
@@ -149,7 +149,7 @@ class TestCetmixTowerWebhook(CetmixTowerWebhookCommon):
         regardless of the caller's user context or extra kwargs.
         """
         # set specific user
-        test_user = self.env.ref("base.user_demo")
+        test_user = self.webhook_user
         self.simple_webhook.user_id = test_user
         self.simple_webhook.write(
             {"code": "result = {'exit_code': 0, 'message': user.login}"}
@@ -162,8 +162,14 @@ class TestCetmixTowerWebhook(CetmixTowerWebhookCommon):
             user_id=self.env.ref("base.user_root").id,  # try to pass own user_id
             raise_on_error=False,
         )
-        # the result should be from user_demo anyway
+        # the result should be from the webhook user anyway
         self.assertEqual(result["message"], test_user.login)
+
+    def test_direct_call_hides_secrets(self):
+        """`execute()` exposes neither the code nor the secrets"""
+        self._assert_direct_call_hides_secrets(
+            self.simple_webhook, "execute", "Webhook code execution error"
+        )
 
     def test_yaml_export_attributes(self):
         """Webhook models use the same yaml_export rules as the other YAML models."""

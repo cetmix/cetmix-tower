@@ -164,7 +164,7 @@ class CxTowerWebhook(models.Model):
         res.update(super()._get_python_eval_odoo_objects(**kwargs))
         return res
 
-    def execute(self, payload=None, raise_on_error=True, **kwargs):
+    def execute(self, payload=None, raise_on_error=True, known_secrets=None, **kwargs):
         """
         Run the webhook code and return a validated result.
         Handles errors and checks result format.
@@ -173,6 +173,8 @@ class CxTowerWebhook(models.Model):
             payload (dict): The webhook payload. If not provided,
                 the payload will be empty.
             raise_on_error (bool): Raise ValidationError on error if True.
+            known_secrets (list): Secret values to mask in the result
+                in addition to the ones used in the webhook code.
             **kwargs: Additional keyword arguments.
 
         Returns:
@@ -188,6 +190,7 @@ class CxTowerWebhook(models.Model):
         try:
             result = self_with_user._run_webhook_eval_code(
                 self_with_user.code,
+                known_secrets=known_secrets,
                 context_extra={"payload": payload, "headers": kwargs.get("headers")},
                 default_result={"exit_code": 0, "message": None},
             )

@@ -2,6 +2,10 @@
 # Copyright (C) 2025 Cetmix OÜ
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+# A header or a payload key is sensitive if its name contains one of these parts
+# or equals to one of these names. Its value is never shown in the logs.
+SENSITIVE_NAME_PARTS = ("key", "token", "secret", "password", "signature", "auth")
+SENSITIVE_NAMES = ("cookie",)
 
 # Default Python code used in Webhook Authenticator
 DEFAULT_WEBHOOK_AUTHENTICATOR_CODE = """# Please refer to the 'Help' tab and documentation for more information.

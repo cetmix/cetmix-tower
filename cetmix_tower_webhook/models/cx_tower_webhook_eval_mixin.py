@@ -1,9 +1,11 @@
 # Copyright (C) 2025 Cetmix OÜ
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.safe_eval import safe_eval
+
+from .constants import SENSITIVE_NAME_PARTS, SENSITIVE_NAMES
 
 
 class CxTowerWebhookEvalMixin(models.AbstractModel):
@@ -133,16 +135,23 @@ class CxTowerWebhookEvalMixin(models.AbstractModel):
 
         return eval_context
 
-    def _run_webhook_eval_code(self, code, **kwargs):
+    def _run_webhook_eval_code(self, code, known_secrets=None, **kwargs):
         """
         Helper to execute user code safely. Returns the 'result' variable from context.
 
         Args:
             code (str): User code to run
+            known_secrets (list): Secret values to mask in the message and in
+                the error in addition to the ones used in the code.
+                Not available in the code.
             kwargs:
                 key (dict): Extra keys for secret parser
                 context_extra (dict): Extra context variables (payload, headers, etc)
                 default_result (dict): Default value for the 'result' variable
+
+        Raises:
+            ValidationError: the code cannot be run or its result is not valid.
+                The error contains neither the code nor the secret values.
 
         Returns:
             dict: The 'result' variable from context
@@ -154,23 +163,26 @@ class CxTowerWebhookEvalMixin(models.AbstractModel):
             return eval_context["result"]
 
         # prepare the code for evaluation
-        code_and_secrets = self.env["cx.tower.key"]._parse_code_and_return_key_values(
-            code, pythonic_mode=True, **kwargs.get("key", {})
+        key_model = self.env["cx.tower.key"]
+        code_and_secrets = key_model._parse_python_code_and_return_key_values(
+            code, **kwargs.get("key", {})
         )
-        secrets = code_and_secrets.get("key_values")
-        webhook_code = code_and_secrets["code"]
-
-        code = self.env["cx.tower.key"]._parse_code(
-            webhook_code, pythonic_mode=True, **kwargs.get("key", {})
-        )
+        secrets = code_and_secrets["key_values"] + (known_secrets or [])
+        code = code_and_secrets["code"]
 
         # execute user code
-        safe_eval(
-            code,
-            eval_context,
-            mode="exec",
-            nocopy=True,
-        )
+        try:
+            safe_eval(
+                code,
+                eval_context,
+                mode="exec",
+                nocopy=True,
+            )
+        except Exception as e:
+            # The original exception contains the code with secret values
+            raise ValidationError(
+                key_model._get_python_error_text(e, code, secrets)
+            ) from None
         result = eval_context["result"]
         return self._parse_eval_code_result(result, secrets=secrets, **kwargs)
 
@@ -180,13 +192,13 @@ class CxTowerWebhookEvalMixin(models.AbstractModel):
 
         If 'secrets' are provided, all occurrences of secret values in the
         'message' field of result will be replaced with a spoiler string to
-        prevent sensitive information leakage.
+        prevent sensitive information leakage, whatever the message type is.
 
         Args:
             result (dict): The dict returned from the executed eval code,
                 expected to have at least a 'message' key.
-            secrets (dict, optional): A mapping of secret key-value
-                pairs used for replacement in 'message'.
+            secrets (list, optional): Secret values used for replacement
+                in 'message'.
 
         Returns:
             dict: The processed result with secrets masked in the 'message'
@@ -197,9 +209,117 @@ class CxTowerWebhookEvalMixin(models.AbstractModel):
                 _("Webhook/Authenticator code error: result is not a dict")
             )
 
-        if secrets and isinstance(result.get("message"), str):
-            result["message"] = self.env["cx.tower.key"]._replace_with_spoiler(
-                result["message"], secrets
-            )
+        if secrets and "message" in result:
+            try:
+                message = self._mask_webhook_data(result["message"], secrets)
+            except Exception:
+                # The original error can contain the message
+                raise ValidationError(
+                    _("Webhook/Authenticator code error: cannot mask the message")
+                ) from None
+            # The result can be an object used by other code, e.g. the payload
+            result = {**result, "message": message}
 
         return result
+
+    def _get_code_secret_values(self):
+        """
+        Get the values of the secrets used in the code of this record.
+
+        Returns:
+            list: Secret values as they are stored.
+        """
+        self.ensure_one()
+        return self.env["cx.tower.key"]._parse_python_code_and_return_key_values(
+            self.code or ""
+        )["key_values"]
+
+    @api.model
+    def _mask_webhook_data(self, data, secrets, mask_sensitive_names=False):
+        """
+        Replace secrets in webhook data with a spoiler.
+        The original data is not modified.
+
+        Args:
+            data (Any): Headers, payload, message etc.
+            secrets (list): Secret values to look for.
+            mask_sensitive_names (bool): Replace the entire values
+                of the dictionary keys with sensitive names too.
+
+        Returns:
+            Any: Masked copy of the data. Dictionaries, lists and tuples
+                keep their type.
+        """
+        # The caller controls the size of the data, so compose the forms only once
+        forms = self.env["cx.tower.key"]._get_spoiler_forms(secrets)
+        return self._mask_webhook_value(data, forms, mask_sensitive_names)
+
+    @api.model
+    def _mask_webhook_value(self, value, forms, mask_sensitive_names):
+        """
+        Mask a single value and everything inside it.
+
+        Args:
+            value (Any): Value to mask.
+            forms (list): Texts to replace, see `_get_spoiler_forms()`.
+            mask_sensitive_names (bool): See `_mask_webhook_data()`.
+
+        Returns:
+            Any: Masked copy of the value.
+        """
+        key_model = self.env["cx.tower.key"]
+        placeholder = key_model.SECRET_VALUE_PLACEHOLDER
+
+        if value is None or isinstance(value, bool):
+            return value
+
+        if isinstance(value, str):
+            # `str()` because `replace()` of its subclasses, such as `Markup`,
+            # can work in a different way
+            return key_model._replace_forms_with_spoiler(str(value), forms)
+
+        if isinstance(value, dict):
+            masked = {}
+            numbers = {}
+            for key, item in value.items():
+                masked_key = unique_key = self._mask_webhook_value(key, forms, False)
+                # Different keys can become equal after masking
+                while unique_key in masked:
+                    numbers[masked_key] = numbers.get(masked_key, 1) + 1
+                    unique_key = f"{masked_key} ({numbers[masked_key]})"
+                if mask_sensitive_names and self._is_sensitive_name(key):
+                    masked[unique_key] = placeholder
+                else:
+                    masked[unique_key] = self._mask_webhook_value(
+                        item, forms, mask_sensitive_names
+                    )
+            return masked
+
+        if isinstance(value, list | tuple):
+            masked = [
+                self._mask_webhook_value(item, forms, mask_sensitive_names)
+                for item in value
+            ]
+            return masked if isinstance(value, list) else tuple(masked)
+
+        # Numbers, bytes, sets etc.
+        text = repr(value)[2:-1] if isinstance(value, bytes) else str(value)
+        if key_model._replace_forms_with_spoiler(text, forms) != text:
+            return placeholder
+        return value
+
+    @api.model
+    def _is_sensitive_name(self, name):
+        """
+        Check if a header or a payload key can contain credentials.
+
+        Args:
+            name (Any): Header name or payload key.
+
+        Returns:
+            bool: True if the value must not be shown.
+        """
+        name = str(name).lower()
+        return name in SENSITIVE_NAMES or any(
+            part in name for part in SENSITIVE_NAME_PARTS
+        )

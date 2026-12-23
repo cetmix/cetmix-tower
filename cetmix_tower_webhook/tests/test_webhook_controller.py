@@ -1,10 +1,12 @@
 # Copyright (C) 2025 Cetmix OÜ
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+import ast
 import json
 from unittest.mock import patch
 
 from odoo.tests import HttpCase, tagged
+from odoo.tools import mute_logger
 
 
 @tagged("-at_install", "post_install")
@@ -229,7 +231,7 @@ class TestCxTowerWebhookController(HttpCase):
             headers={"Content-Type": "application/json"},
         )
         self.assertEqual(response.status_code, 500)
-        self.assertIn(b"Some error!", response.content)
+        self.assertEqual(response.json(), {"message": "Webhook error"})
 
         log = self.Log.search([("webhook_id", "=", self.webhook_post.id)])
         self.assert_log(
@@ -314,7 +316,7 @@ class TestCxTowerWebhookController(HttpCase):
             headers={"Content-Type": "application/json"},
         )
         self.assertEqual(response.status_code, 403)
-        self.assertIn(b"auth fail", response.content)
+        self.assertEqual(response.json(), {"message": "Webhook error"})
 
         log = self.Log.search([("webhook_id", "=", webhook.id)])
         self.assert_log(
@@ -606,3 +608,451 @@ class TestCxTowerWebhookController(HttpCase):
 
         self.assertEqual(resp.status_code, 200)
         self.assertIn(b"OK immediate peer", resp.content)
+
+
+@tagged("-at_install", "post_install")
+class TestCxTowerWebhookMasking(HttpCase):
+    """Secrets and credentials in webhook responses and logs"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Key = cls.env["cx.tower.key"]
+        cls.Log = cls.env["cx.tower.webhook.log"]
+        cls.placeholder = cls.Key.SECRET_VALUE_PLACEHOLDER
+        cls.auth_key = cls._create_secret("WEBHOOK_AUTH", "part_auth")
+        cls.code_key = cls._create_secret("WEBHOOK_CODE", "part_code")
+        cls.authenticator = cls.env["cx.tower.webhook.authenticator"].create(
+            {"name": "Masking", "code": cls._allow("WEBHOOK_AUTH")}
+        )
+        cls.webhook = cls.env["cx.tower.webhook"].create(
+            {
+                "name": "Masking",
+                "endpoint": "masking",
+                "authenticator_id": cls.authenticator.id,
+                "code": cls._message("'done'"),
+            }
+        )
+
+    @classmethod
+    def _create_secret(cls, reference, value):
+        return cls.Key.create(
+            {
+                "name": reference,
+                "reference": reference,
+                "secret_value": value,
+                "key_type": "s",
+            }
+        )
+
+    @staticmethod
+    def _allow(reference):
+        """Authenticator code that uses a secret and allows the request"""
+        return f"secret = #!cxtower.secret.{reference}!#\n" "result = {'allowed': True}"
+
+    @staticmethod
+    def _message(message, exit_code=0):
+        """Webhook code that uses a secret and returns a message"""
+        return (
+            "secret = #!cxtower.secret.WEBHOOK_CODE!#\n"
+            f"result = {{'exit_code': {exit_code}, 'message': {message}}}"
+        )
+
+    def _call(self, payload=None, headers=None, **url_open_kwargs):
+        """Call the webhook and return the response and the log"""
+        url_open_kwargs.setdefault("data", json.dumps(payload or {"a": 1}))
+        known_logs = self.Log.search([])
+        response = self.url_open(
+            url_open_kwargs.pop("url", "/cetmix_tower_webhooks/masking"),
+            headers={"Content-Type": "application/json", **(headers or {})},
+            **url_open_kwargs,
+        )
+        log = self.Log.search([]) - known_logs
+        self.assertEqual(len(log), 1)
+        return response, log
+
+    def _assert_not_exposed(self, response, log, *texts):
+        """Check that the texts are neither in the response nor in the log"""
+        # Every readable part of a secret contains "part_"
+        shown = [response.text] + [
+            value for value in log.read()[0].values() if isinstance(value, str)
+        ]
+        for text in ("part_", *texts):
+            for value in shown:
+                self.assertNotIn(text, value)
+
+    # ---- Errors
+
+    def test_authenticator_crash(self):
+        """The caller gets neither the code nor the secret, the log has the error"""
+        self.authenticator.code = """
+token=#!cxtower.secret.WEBHOOK_AUTH!#
+signature = headers.get('X-Hub-Signature-256')
+expected_signature = 'sha256=' + hmac.new(
+    token.encode(), raw_data, hashlib.sha256
+).hexdigest()
+if hmac.compare_digest(expected_signature, signature):
+    result = {"allowed": True, "message": "Ciao!"}
+"""
+        response, log = self._call()
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json(), {"message": "Webhook error"})
+        self.assertIn("TypeError", log.error_message)
+        self.assertEqual(log.authentication_status, "failed")
+        self._assert_not_exposed(response, log, "compare_digest(", "expected_signature")
+
+    def test_webhook_crash(self):
+        """The caller gets neither the code nor the secret, the log has the error"""
+        for crash, error in (
+            ("{}['nokey']", "KeyError: 'nokey'"),
+            ("raise UserError('bad ' + secret)", f"bad {self.placeholder}"),
+            ("result = 'not a dict'", "result is not a dict"),
+        ):
+            with self.subTest(crash=crash):
+                self.webhook.code = f"{self._message(1)}\n{crash}"
+                response, log = self._call()
+                self.assertEqual(response.status_code, 500)
+                self.assertEqual(response.json(), {"message": "Webhook error"})
+                self.assertIn(error, log.error_message)
+                self.assertFalse(log.result_message)
+                self.assertEqual(log.code_status, "failed")
+                self._assert_not_exposed(response, log, "exit_code")
+
+    def test_exception_with_secret(self):
+        """Secrets rewritten by Python are masked in the log"""
+        for value in (
+            "part_one\npart_two",
+            "part_one'part_two",
+            "part_one\\wpart_two",
+            "part_one\tpart_two",
+        ):
+            self.auth_key.secret_value = value
+            self.code_key.secret_value = value
+            for record in (self.webhook, self.authenticator):
+                with self.subTest(value=value, record=record), self.cr.savepoint():
+                    record.code = (
+                        "secret = #!cxtower.secret.WEBHOOK_CODE!#\n"
+                        "raise Exception('bad ' + secret)"
+                    )
+                    # Python warns about `\\w` in the code
+                    with mute_logger("py.warnings"):
+                        response, log = self._call()
+                    self.assertEqual(response.json(), {"message": "Webhook error"})
+                    self.assertIn(
+                        f"Exception: bad {self.placeholder}", log.error_message
+                    )
+                    self._assert_not_exposed(response, log)
+
+    def test_fixed_message_with_short_secret(self):
+        """A short secret does not change the texts of the controller"""
+        self.code_key.secret_value = "e"
+        self.webhook.code = f"{self._message(1)}\n1/0"
+        response, _log = self._call()
+        self.assertEqual(response.json(), {"message": "Webhook error"})
+
+    # ---- Headers and payload
+
+    def test_headers(self):
+        """Credentials are masked by name, secrets are masked by value"""
+        response, log = self._call(
+            headers={
+                "Authorization": "Bearer unknown_1",
+                "Cookie": "session_id=unknown_2",
+                "X-Api-Key": "unknown_3",
+                "X-Hub-Signature-256": "unknown_4",
+                "X-Harmless": "before part_auth after part_code",
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+        headers = ast.literal_eval(log.request_headers)
+        for name in ("Authorization", "Cookie", "X-Api-Key", "X-Hub-Signature-256"):
+            self.assertEqual(headers[name], self.placeholder)
+        self.assertEqual(headers["Content-Type"], "application/json")
+        self.assertEqual(
+            headers["X-Harmless"], f"before {self.placeholder} after {self.placeholder}"
+        )
+        self._assert_not_exposed(response, log, "unknown_")
+
+    def test_payload(self):
+        """Payload is masked at any depth"""
+        self.auth_key.secret_value = "part_one\npart_two"
+        self.code_key.secret_value = "123456"
+        masked = self.placeholder
+        for payload, expected in (
+            (
+                {
+                    "nested": [{"Password": "x"}, {"a": {"my_token": ["x", {"b": 1}]}}],
+                    "secret": {"a": "x"},
+                    "text": "a part_one\npart_two b",
+                    "number": 123456,
+                    "longer_number": 91234567,
+                    "harmless": [1, 1.5, None, True, "x"],
+                },
+                {
+                    "nested": [{"Password": masked}, {"a": {"my_token": masked}}],
+                    "secret": masked,
+                    "text": f"a {masked} b",
+                    "number": masked,
+                    "longer_number": masked,
+                    "harmless": [1, 1.5, None, True, "x"],
+                },
+            ),
+            (
+                [{"key": "x"}, "part_one\npart_two", 1],
+                [{"key": masked}, masked, 1],
+            ),
+            # Keys that become equal
+            (
+                {"part_one\npart_two": 1, masked: 2, "a": 3},
+                {masked: 1, f"{masked} (2)": 2, "a": 3},
+            ),
+        ):
+            with self.subTest(payload=payload):
+                response, log = self._call(payload)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(ast.literal_eval(log.request_payload), expected)
+
+        # The same value as one of the fixed messages
+        self.auth_key.secret_value = "OK"
+        _response, log = self._call("OK")
+        self.assertEqual(log.request_payload, masked)
+
+        # Real and escaped line breaks
+        self.auth_key.secret_value = "part_one\npart_two\\npart_three"
+        response, log = self._call({"a": "part_one\npart_two\\npart_three"})
+        self._assert_not_exposed(response, log)
+
+    def test_form_and_get_payload(self):
+        """Form payload and GET parameters are masked"""
+        self.webhook.content_type = "form"
+        response, log = self._call(
+            data={"password": "unknown_1", "a": "x part_auth", "b": "c"},
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+        )
+        self.assertEqual(
+            ast.literal_eval(log.request_payload),
+            {"password": self.placeholder, "a": f"x {self.placeholder}", "b": "c"},
+        )
+        self._assert_not_exposed(response, log, "unknown_")
+
+        self.webhook.method = "get"
+        self.auth_key.secret_value = "part_one"
+        response, log = self._call(
+            url="/cetmix_tower_webhooks/masking?part_one=1&part_code=2&token=unknown_1",
+            data=None,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            ast.literal_eval(log.request_payload),
+            {
+                self.placeholder: "1",
+                f"{self.placeholder} (2)": "2",
+                "token": self.placeholder,
+            },
+        )
+        self._assert_not_exposed(response, log, "unknown_")
+
+    def test_denied_ip_and_unknown_endpoint(self):
+        """Requests that do not reach the code are masked too"""
+        request = {
+            "payload": {"token": "unknown_1", "a": "b"},
+            "headers": {"Authorization": "unknown_2"},
+        }
+        response, log = self._call(url="/cetmix_tower_webhooks/missing", **request)
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json(), {"message": "Webhook not found"})
+        self.assertEqual(
+            ast.literal_eval(log.request_payload),
+            {"token": self.placeholder, "a": "b"},
+        )
+        self._assert_not_exposed(response, log, "unknown_")
+
+        self.authenticator.allowed_ip_addresses = "203.0.113.5"
+        request["payload"]["a"] = "part_auth part_code"
+        response, log = self._call(**request)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json(), {"message": "Address not allowed"})
+        self.assertEqual(log.error_message, "Address not allowed")
+        self._assert_not_exposed(response, log, "unknown_")
+
+    def test_forwarded_ip_address(self):
+        """A secret sent as the client address is masked"""
+        response, log = self._call(headers={"X-Forwarded-For": "part_auth, 10.0.0.1"})
+        self.assertEqual(log.ip_address, self.placeholder)
+        self.assertEqual(
+            ast.literal_eval(log.request_headers)["X-Forwarded-For"],
+            f"{self.placeholder}, 10.0.0.1",
+        )
+        self._assert_not_exposed(response, log)
+
+    def test_masking_failure(self):
+        """The data is not shown if it cannot be masked"""
+        with (
+            patch.object(
+                self.registry["cx.tower.webhook"],
+                "_mask_webhook_data",
+                side_effect=ValueError("part_auth"),
+            ),
+            self.assertLogs(
+                "odoo.addons.cetmix_tower_webhook.controllers.main", "ERROR"
+            ) as logger,
+        ):
+            response, log = self._call({"a": "part_auth"})
+        self.assertEqual(response.json(), {"message": "Webhook error"})
+        self.assertEqual(log.error_message, self.placeholder)
+        self.assertEqual(log.request_headers, self.placeholder)
+        self.assertEqual(log.request_payload, self.placeholder)
+        self._assert_not_exposed(response, log)
+        self.assertNotIn("part_", "".join(logger.output))
+
+    def test_code_receives_original_data(self):
+        """Only the log is masked, not the data the code works with"""
+        self.authenticator.code = (
+            "secret = #!cxtower.secret.WEBHOOK_AUTH!#\n"
+            "result = {'allowed': headers['X-Token'] == secret "
+            "and payload['token'] == secret}"
+        )
+        self.webhook.code = (
+            "ok = len(headers['X-Token']) == 9 and len(payload['token']) == 9\n"
+            "result = {'exit_code': 0, 'message': str(ok)}"
+        )
+        response, log = self._call({"token": "part_auth"}, {"X-Token": "part_auth"})
+        self.assertEqual(response.json(), {"message": "True"})
+        self._assert_not_exposed(response, log)
+
+    def test_payload_used_as_authenticator_result(self):
+        """Masking the authenticator result does not change the payload"""
+        self.authenticator.code = (
+            "secret = #!cxtower.secret.WEBHOOK_AUTH!#\nresult = payload"
+        )
+        self.webhook.code = (
+            "result = {'exit_code': 0, 'message': str(len(payload['message']['a']))}"
+        )
+        response, log = self._call({"allowed": True, "message": {"a": "part_auth"}})
+        self.assertEqual(response.json(), {"message": str(len("part_auth"))})
+        self._assert_not_exposed(response, log)
+
+    # ---- Messages
+
+    def test_message_types(self):
+        """Secrets are masked in a message of any type, which keeps its type"""
+        masked = self.placeholder
+        for message, expected in (
+            ("'a ' + secret", f"a {masked}"),
+            # Secret of the authenticator
+            ("{'h': headers['X-Harmless']}", {"h": masked}),
+            ("{secret: 1, headers['X-Harmless']: 2}", {masked: 1, f"{masked} (2)": 2}),
+            ("[secret, 1]", [masked, 1]),
+            ("(secret, 1)", [masked, 1]),
+            ("{'a': (secret, 1)}", {"a": [masked, 1]}),
+            ("{}", "OK"),
+            ("[]", "OK"),
+            ("None", "OK"),
+        ):
+            with self.subTest(message=message):
+                self.webhook.code = self._message(message)
+                response, log = self._call(headers={"X-Harmless": "part_auth"})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json(), {"message": expected})
+                self.assertEqual(log.code_status, "success")
+                self.assertFalse(log.error_message)
+                self._assert_not_exposed(response, log)
+
+    def test_message_non_zero_exit_code(self):
+        """The message set by the code is returned as text"""
+        self.code_key.secret_value = "part_\u00e9"
+        for message, expected in (
+            ("'a ' + secret", f"a {self.placeholder}"),
+            ("{'a': secret}", f"{{'a': '{self.placeholder}'}}"),
+            ("secret.encode()", self.placeholder),
+            ("b'\\xff'", "b'\\xff'"),
+            ("None", "None"),
+        ):
+            with self.subTest(message=message):
+                self.webhook.code = self._message(message, exit_code=1)
+                response, log = self._call()
+                self.assertEqual(response.status_code, 500)
+                self.assertEqual(response.json(), {"message": expected})
+                self.assertEqual(log.error_message, expected)
+                self.assertFalse(log.result_message)
+                self._assert_not_exposed(response, log)
+
+    def test_message_denied_authentication(self):
+        """The message set by the authenticator is returned as text"""
+        for message, expected in (
+            ("'Go away ' + secret", f"Go away {self.placeholder}"),
+            ("{'a': secret}", f"{{'a': '{self.placeholder}'}}"),
+        ):
+            with self.subTest(message=message):
+                self.authenticator.code = (
+                    "secret = #!cxtower.secret.WEBHOOK_AUTH!#\n"
+                    f"result = {{'allowed': False, 'message': {message}}}"
+                )
+                response, log = self._call()
+                self.assertEqual(response.status_code, 403)
+                self.assertEqual(response.json(), {"message": expected})
+                self.assertEqual(log.error_message, expected)
+                self._assert_not_exposed(response, log)
+
+    def test_secret_part_of_another_secret(self):
+        """Nothing is left of a secret that contains a secret of the other code"""
+        for auth_value, code_value in (
+            ("part_a", "part_a_part_b"),
+            ("part_a_part_b", "part_a"),
+        ):
+            self.auth_key.secret_value = auth_value
+            self.code_key.secret_value = code_value
+            for message in ("headers['X-Harmless']", "{'a': headers['X-Harmless']}"):
+                with self.subTest(auth_value=auth_value, message=message):
+                    self.webhook.code = self._message(message)
+                    response, log = self._call(headers={"X-Harmless": "part_a_part_b"})
+                    self.assertIn(f'"{self.placeholder}"', response.text)
+                    self._assert_not_exposed(response, log)
+
+    def test_secret_changed_by_authenticator(self):
+        """The new value of a secret changed by the authenticator is masked"""
+        self.authenticator.code = (
+            f"env['cx.tower.key'].browse({self.code_key.id})"
+            ".write({'secret_value': 'part_new'})\n"
+            "result = {'allowed': True}"
+        )
+        self.webhook.code = self._message("{'a': secret}")
+        response, log = self._call({"old": "part_code", "new": "part_new"})
+        self.assertEqual(response.json(), {"message": {"a": self.placeholder}})
+        self._assert_not_exposed(response, log)
+
+    def test_secret_in_secret(self):
+        """A secret referenced inside another secret is masked"""
+        self._create_secret("WEBHOOK_INNER", "part_inner")
+        self.code_key.secret_value = '" + #!cxtower.secret.WEBHOOK_INNER!# + "'
+        self.webhook.code = self._message("{'a': secret}")
+        response, log = self._call({"a": "part_inner"})
+        self.assertEqual(response.json(), {"message": {"a": self.placeholder}})
+        self._assert_not_exposed(response, log)
+
+    # ---- Changes made by the code
+
+    def test_changes_made_by_code(self):
+        """
+        Changes are undone when the code crashes or the authentication is denied,
+        and kept when the webhook returns a non-zero exit code.
+        """
+        write = (
+            f"env['cx.tower.webhook'].browse({self.webhook.id})"
+            ".write({'name': '%s'})\n"
+        )
+        allow = "result = {'allowed': True}"
+        for auth_code, code, expected in (
+            (write % "Denied" + "result = {'allowed': False}", "", "Initial"),
+            (write % "Auth crash" + "1/0", "", "Initial"),
+            (allow, write % "Crash" + "1/0", "Initial"),
+            (allow, write % "Failed" + "result = {'exit_code': 1}", "Failed"),
+        ):
+            with self.subTest(auth_code=auth_code, code=code):
+                self.authenticator.code = auth_code
+                self.webhook.write(
+                    {"name": "Initial", "code": code or "result = {'exit_code': 0}"}
+                )
+                self._call()
+                self.webhook.invalidate_recordset()
+                self.assertEqual(self.webhook.name, expected)
