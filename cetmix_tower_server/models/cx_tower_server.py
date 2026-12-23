@@ -1121,9 +1121,12 @@ class CxTowerServer(models.Model):
 
         # Prepare key renderer values
         key_vals = kwargs.get("key", {})  # Get vals from kwargs
-        key_vals.update({"server_id": self.id})  # pylint: disable=no-member
-        if self.partner_id:
-            key_vals.update({"partner_id": self.partner_id.id})
+        # The scope always comes from this server and the jet checked above,
+        # never from a caller's or a previous run's values
+        for scope_key in ("jet_id", "server_id", "partner_id"):
+            key_vals.pop(scope_key, None)
+        secret_scope = self.env["cx.tower.key"]._get_secret_scope(server=self, jet=jet)
+        key_vals.update(secret_scope)
         kwargs.update({"key": key_vals})
 
         # Save rendered code to log
@@ -1131,7 +1134,11 @@ class CxTowerServer(models.Model):
             log_record = None
         else:
             log_vals.update(
-                {"code": rendered_command_code, "path": rendered_command_path}
+                {
+                    "code": rendered_command_code,
+                    "path": rendered_command_path,
+                    "secret_scope": secret_scope,
+                }
             )
             # Create log record
             log_record = log_obj.start(self.id, command.id, **log_vals)  # pylint: disable=no-member
@@ -2207,10 +2214,12 @@ class CxTowerServer(models.Model):
     def _mask_command_result(self, command_log, status, response, error):
         """Re-parse secrets from the log code and mask them in the result.
 
-        Rebuilds the same key context ``run_command`` sets (server_id, and
-        partner_id when the server has a partner). Does not trust caller
+        Uses the key context ``run_command`` saved in the log, so a partner
+        changed during the run does not change the masked value. For a log
+        without it the context is rebuilt from the log's server and jet
+        (see ``cx.tower.key._get_secret_scope``). Does not trust caller
         kwargs, so a callback without server_id cannot resolve the general
-        secret and leak the server-scoped value.
+        secret and leak the server- or jet-scoped value.
 
         Args:
             command_log (cx.tower.command.log): Command log whose ``code``
@@ -2222,9 +2231,9 @@ class CxTowerServer(models.Model):
         Returns:
             dict: ``status``, ``response``, ``error`` after spoiler replacement.
         """
-        key_kwargs = {"server_id": command_log.server_id.id}
-        if command_log.server_id.partner_id:
-            key_kwargs["partner_id"] = command_log.server_id.partner_id.id
+        key_kwargs = command_log.sudo().secret_scope or self.env[
+            "cx.tower.key"
+        ]._get_secret_scope(server=command_log.server_id, jet=command_log.jet_id)
         parsed = self.env["cx.tower.key"]._parse_code_and_return_key_values(
             command_log.code or "", **key_kwargs
         )
@@ -2473,14 +2482,11 @@ class CxTowerServer(models.Model):
 
         # Compose response message
         if response and isinstance(response, list):
-            # Replace secrets with spoiler
-            response_vals = [
-                key_model._replace_with_spoiler(str(r), key_values)
-                if key_values
-                else str(r)
-                for r in response
-            ]
-            response = "".join(response_vals)
+            # Join first: a multiline secret is split between the list items
+            response = "".join(str(r) for r in response)
+            if key_values:
+                # Replace secrets with spoiler
+                response = key_model._replace_with_spoiler(response, key_values)
 
         elif not response:
             # For not to save an empty list `[]` in log
@@ -2488,14 +2494,11 @@ class CxTowerServer(models.Model):
 
         # Compose error message
         if error and isinstance(error, list):
-            # Replace secrets with spoiler
-            error_vals = [
-                key_model._replace_with_spoiler(str(e), key_values)
-                if key_values
-                else str(e)
-                for e in error
-            ]
-            error = "".join(error_vals)
+            # Join first: a multiline secret is split between the list items
+            error = "".join(str(e) for e in error)
+            if key_values:
+                # Replace secrets with spoiler
+                error = key_model._replace_with_spoiler(error, key_values)
         elif not error:
             # For not to save an empty list `[]` in log
             error = None

@@ -137,6 +137,11 @@ class CxTowerCommandLog(models.Model):
         default={},
         help="Custom variable values passed to the command",
     )
+    secret_scope = fields.Json(
+        groups="cetmix_tower_base.group_root",
+        help="Ids of the server, partner and jet used to resolve secrets"
+        " when the command was started",
+    )
 
     @api.depends("server_id.name", "command_id.name")
     def _compute_name(self):
