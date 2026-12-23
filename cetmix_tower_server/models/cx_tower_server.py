@@ -2283,15 +2283,9 @@ class CxTowerServer(models.Model):
             # Parse inline secrets
             code_and_secrets = self.env[
                 "cx.tower.key"
-            ]._parse_code_and_return_key_values(
-                code, pythonic_mode=True, **kwargs.get("key", {})
-            )
-            secrets = code_and_secrets.get("key_values")
-            command_code = code_and_secrets["code"]
-
-            code = self.env["cx.tower.key"]._parse_code(
-                command_code, pythonic_mode=True, **kwargs.get("key", {})
-            )
+            ]._parse_python_code_and_return_key_values(code, **kwargs.get("key", {}))
+            secrets = code_and_secrets["key_values"]
+            code = code_and_secrets["code"]
 
             # Check if code contains banned keywords
             banned_keywords = self.env[
@@ -2354,12 +2348,16 @@ class CxTowerServer(models.Model):
                     error = [result.get("message")]
 
         except Exception as e:  # pylint: disable=broad-exception-caught
+            error_text = self.env["cx.tower.key"]._get_python_error_text(
+                e, code, secrets
+            )
             if raise_on_error:
+                # The original exception contains the code with secret values
                 raise ValidationError(
-                    _("Python code running error: %(err)s", err=e)
-                ) from e
+                    _("Python code running error: %(err)s", err=error_text)
+                ) from None
             status = PYTHON_COMMAND_ERROR
-            error = [e]
+            error = [error_text]
 
         result = self._parse_command_results(status, response, error, secrets, **kwargs)
         result["variable_values"] = kwargs.get("variable_values", {})

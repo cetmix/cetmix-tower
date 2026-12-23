@@ -1,5 +1,6 @@
 # Copyright (C) 2022 Cetmix OÜ
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+import traceback
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -13,8 +14,9 @@ from ..models.constants import (
     COMMAND_TIMED_OUT,
     COMMAND_TIMED_OUT_MESSAGE,
     GENERAL_ERROR,
+    PYTHON_COMMAND_ERROR,
 )
-from .common import TestTowerCommon
+from .common import SECRETS_REWRITTEN_BY_PYTHON, TestTowerCommon
 
 
 class TestTowerCommand(TestTowerCommon):
@@ -1829,6 +1831,162 @@ result = {{"exit_code": 0, "message": "ok"}}
             command_result["error"],
             "The error in command result must be None",
         )
+
+    def _run_python_command_with_secret(self, code, secret_value):
+        """Run a Python command that uses the "PYTHON" secret
+
+        Args:
+            code (Text): command code
+            secret_value (Text): value of the secret
+
+        Returns:
+            cx.tower.command.log(): command log
+        """
+        self.secret_python_key.secret_value = secret_value
+        command = self.Command.create(
+            {"name": "Rewritten secret", "action": "python_code", "code": code}
+        )
+        # Python warns about `\\w` and `\\777` in the code of the command
+        with mute_logger("py.warnings"):
+            self.server_test_1.run_command(command)
+        log = self.CommandLog.search([("command_id", "=", command.id)])
+        self.assertEqual(len(log), 1)
+        self.assert_no_secret_parts(log.command_response)
+        self.assert_no_secret_parts(log.command_error)
+        return log
+
+    def test_python_command_log_rewritten_secret(self):
+        """
+        No part of a secret is readable in the command log
+        when Python writes the secret in a different way.
+        """
+        assign = "secret = #!cxtower.secret.PYTHON!#\n"
+        placeholder = self.Key.SECRET_VALUE_PLACEHOLDER
+        for stored, _received in SECRETS_REWRITTEN_BY_PYTHON:
+            with self.subTest(stored=stored):
+                # Crash: only the error is shown
+                code = f"{assign}{{}}['nokey']"
+                log = self._run_python_command_with_secret(code, stored)
+                self.assertEqual(log.command_status, PYTHON_COMMAND_ERROR)
+                self.assertEqual(log.command_error, "KeyError: 'nokey'")
+                self.assertEqual(log.code, code)
+
+                # Exception that contains the secret
+                log = self._run_python_command_with_secret(
+                    f"{assign}raise Exception('bad ' + secret)", stored
+                )
+                self.assertEqual(log.command_error, f"Exception: bad {placeholder}")
+
+                # Different types of the message
+                for message, expected in (
+                    ("secret", placeholder),
+                    ("{'a': secret}", None),
+                    ("secret.encode()", None),
+                ):
+                    log = self._run_python_command_with_secret(
+                        f"{assign}result = {{'message': {message}}}", stored
+                    )
+                    self.assertEqual(log.command_status, 0, log.command_error)
+                    self.assertIn(placeholder, log.command_response)
+                    if expected:
+                        self.assertEqual(log.command_response, expected)
+
+    def test_python_command_log_secret_inside_string(self):
+        """
+        No part of a secret is readable in the command log
+        when the secret is a part of a longer string.
+        """
+        secrets = [
+            stored
+            for stored, _received in SECRETS_REWRITTEN_BY_PYTHON
+            # Ends a single-quoted string
+            if "'" not in stored
+        ]
+        secrets += ['part_one"part_two', "part_one\\"]
+        cases = [
+            (quote, secret_value) for quote in ("'", "'''") for secret_value in secrets
+        ]
+        cases += [
+            ("'''", "part_one'part_two"),
+            # Python reads a carriage return in the code as a line break
+            ("'''", "part_one\r\npart_two"),
+            ("r'''", "part_one\r\npart_two"),
+            ("f'", "part_one{{part_two}}"),
+            ("f'", "part_one\\x7b\\x7b{{part_two"),
+            # Escape sequences in bytes differ from the ones in a string
+            ("b'", "part_one\\t\\u0041part_two"),
+        ]
+        for quote, secret_value in cases:
+            literal = f"{quote}x #!cxtower.secret.PYTHON!# y{quote.lstrip('rfb')}"
+            for code in (
+                f"result = {{'message': {literal}}}",
+                f"result = {{'message': [{literal}]}}",
+                f"raise Exception({literal})",
+            ):
+                with self.subTest(code=code, secret_value=secret_value):
+                    log = self._run_python_command_with_secret(code, secret_value)
+                    self.assertIn(
+                        self.Key.SECRET_VALUE_PLACEHOLDER,
+                        log.command_response or log.command_error,
+                    )
+
+    def test_python_command_log_secret_in_secret(self):
+        """
+        A secret referenced inside another secret is masked in the command log.
+        """
+        self.Key.create(
+            {
+                "name": "Inner",
+                "reference": "INNER",
+                "secret_value": "part_inner",
+                "key_type": "s",
+            }
+        )
+        log = self._run_python_command_with_secret(
+            "result = {'message': #!cxtower.secret.PYTHON!#}",
+            '" + #!cxtower.secret.INNER!# + "',
+        )
+        self.assertEqual(log.command_status, 0, log.command_error)
+        self.assertEqual(log.command_response, self.Key.SECRET_VALUE_PLACEHOLDER)
+
+    def test_python_command_log_unescaped_double_quote(self):
+        """
+        A secret with a double quote breaks the code but is not readable.
+        """
+        log = self._run_python_command_with_secret(
+            "result = {'message': #!cxtower.secret.PYTHON!#}", 'part_one"part_two'
+        )
+        self.assertEqual(log.command_status, PYTHON_COMMAND_ERROR)
+        self.assertIn("line 1)", log.command_error)
+
+    def test_run_python_code_raise_on_error_with_secret(self):
+        """
+        The raised error contains neither the code nor the secret.
+        """
+        code = (
+            "code_marker = #!cxtower.secret.PYTHON!#\n"
+            "raise Exception('bad ' + code_marker)"
+        )
+        for stored, _received in [
+            ("part_simple", "part_simple"),
+            *SECRETS_REWRITTEN_BY_PYTHON,
+        ]:
+            self.secret_python_key.secret_value = stored
+            with self.subTest(stored=stored), mute_logger("py.warnings"):
+                # `assertRaises` drops the traceback, format it the way Odoo does
+                try:
+                    self.server_test_1._run_python_code(code, raise_on_error=True)
+                except ValidationError as e:
+                    error_text, formatted = str(e), traceback.format_exc()
+                else:
+                    self.fail("The error must be raised")
+                self.assertEqual(
+                    error_text,
+                    "Python code running error: Exception: bad "
+                    f"{self.Key.SECRET_VALUE_PLACEHOLDER}",
+                )
+                self.assert_no_secret_parts(formatted)
+                self.assertNotIn("code_marker", formatted)
 
     def test_command_with_secret(self):
         """

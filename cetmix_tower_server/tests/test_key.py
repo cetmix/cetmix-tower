@@ -3,9 +3,10 @@ from unittest.mock import patch
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form
 from odoo.tools import mute_logger
+from odoo.tools.safe_eval import safe_eval
 
 from ..ssh.ssh import KeyLoader
-from .common import TestTowerCommon
+from .common import SECRETS_REWRITTEN_BY_PYTHON, TestTowerCommon
 
 
 class TestTowerKey(TestTowerCommon):
@@ -475,6 +476,179 @@ class TestTowerKey(TestTowerCommon):
         # A backslash with "n" is replaced as is and as a line break
         result = self.Key._replace_with_spoiler("a\\nb a\nb", ["a\\nb"])
         self.assertEqual(result, f"{placeholder} {placeholder}")
+
+    def test_replace_with_spoiler_rewritten_by_python(self):
+        """Secrets are found in all the forms Python can write them"""
+        placeholder = self.Key.SECRET_VALUE_PLACEHOLDER
+        for stored, received in SECRETS_REWRITTEN_BY_PYTHON:
+            for value in {stored, received}:
+                value_bytes = value.encode()
+                texts = {
+                    f"a {value} b": f"a {placeholder} b",
+                    str({"a": value}): None,
+                    str(KeyError(value)): None,
+                    # Both kinds of quotes around the secret
+                    str([f'it\'s "a" {value} b']): (
+                        f"['it\\'s \"a\" {placeholder} b']"
+                    ),
+                    str(value_bytes): None,
+                    str({"a": value_bytes}): None,
+                    str([b'it\'s "a" ' + value_bytes]): (
+                        f"[b'it\\'s \"a\" {placeholder}']"
+                    ),
+                }
+                for text, expected in texts.items():
+                    with self.subTest(stored=stored, text=text):
+                        # Python warnings are logged, see `odoo.netsvc`
+                        with self.assertNoLogs("py.warnings"):
+                            result = self.Key._replace_with_spoiler(text, [stored])
+                        self.assertIn(placeholder, result)
+                        self.assert_no_secret_parts(result)
+                        if expected:
+                            self.assertEqual(result, expected)
+
+        # Text without secrets does not change
+        text = str({"it's": 'a "text"\n', "b": b"\xc3\xa9"})
+        key_values = [stored for stored, _received in SECRETS_REWRITTEN_BY_PYTHON]
+        self.assertEqual(self.Key._replace_with_spoiler(text, key_values), text)
+
+    def test_replace_with_spoiler_bytes_literal(self):
+        """Escape sequences in a bytes literal differ from the ones in a string"""
+        for stored, received in (
+            ("part_one\\t\\u0041part_two", b"part_one\t\\u0041part_two"),
+            ("part_one\\xff\\x41part_two", b"part_one\xffApart_two"),
+            ("part_one\\777part_two", b"part_one\xffpart_two"),
+        ):
+            with self.subTest(stored=stored), self.assertNoLogs("py.warnings"):
+                result = self.Key._replace_with_spoiler(str([received]), [stored])
+                self.assertEqual(result, f"[b'{self.Key.SECRET_VALUE_PLACEHOLDER}']")
+
+    def test_replace_with_spoiler_double_quotes(self):
+        """Only the double quotes that belong to the secret are replaced"""
+        placeholder = self.Key.SECRET_VALUE_PLACEHOLDER
+        for value in ('"""', 'abc"', '"abc', '"abc"'):
+            with self.subTest(value=value):
+                self.assertEqual(
+                    self.Key._replace_with_spoiler(f'say "hi" {value}!', [value]),
+                    f'say "hi" {placeholder}!',
+                )
+        self.assertEqual(
+            self.Key._replace_with_spoiler('say "abc"', ["abc"]),
+            f'say "{placeholder}"',
+        )
+        self.assertEqual(
+            self.Key._replace_with_spoiler('abc\\"def abc"def', ['abc\\"def']),
+            f"{placeholder} {placeholder}",
+        )
+
+    def test_replace_with_spoiler_secret_in_secret(self):
+        """A secret that is a part of a longer one does not break it"""
+        placeholder = self.Key.SECRET_VALUE_PLACEHOLDER
+        for key_values in (["abc", "abc\ndef"], ["abc\ndef", "abc"]):
+            with self.subTest(key_values=key_values):
+                self.assertEqual(
+                    self.Key._replace_with_spoiler(
+                        "abc abc\ndef abc\\ndef", key_values
+                    ),
+                    f"{placeholder} {placeholder} {placeholder}",
+                )
+
+    def test_replace_with_spoiler_placeholder_in_secret(self):
+        """Inserted placeholders are not replaced again"""
+        placeholder = self.Key.SECRET_VALUE_PLACEHOLDER
+        self.assertEqual(
+            self.Key._replace_with_spoiler("a abc b", ["abc", "**", "*"]),
+            f"a {placeholder} b",
+        )
+
+    def test_parse_python_code_key_values(self):
+        """Key values are returned as they are stored, for both parsing passes"""
+        self.Key.create(
+            [
+                {
+                    "name": "Outer",
+                    "reference": "OUTER_KEY",
+                    "secret_value": '" + #!cxtower.secret.INNER_KEY!# + "',
+                    "key_type": "s",
+                },
+                {
+                    "name": "Inner",
+                    "reference": "INNER_KEY",
+                    "secret_value": "inner\nvalue",
+                    "key_type": "s",
+                },
+            ]
+        )
+
+        # Pythonic mode changes only the code
+        self.assertEqual(
+            self.Key._parse_code_and_return_key_values(
+                "a = #!cxtower.secret.INNER_KEY!#", pythonic_mode=True
+            ),
+            {"code": 'a = "inner\\nvalue"', "key_values": ["inner\nvalue"]},
+        )
+
+        # `INNER_KEY` is found by both passes but returned once
+        parsed = self.Key._parse_python_code_and_return_key_values(
+            "a = #!cxtower.secret.INNER_KEY!# + #!cxtower.secret.OUTER_KEY!#"
+        )
+        self.assertEqual(
+            parsed,
+            {
+                "code": 'a = "inner\\nvalue" + "" + "inner\\nvalue" + ""',
+                "key_values": [
+                    "inner\nvalue",
+                    '" + #!cxtower.secret.INNER_KEY!# + "',
+                ],
+            },
+        )
+        self.assertEqual(
+            self.Key._parse_python_code_and_return_key_values("a = 1"),
+            {"code": "a = 1", "key_values": []},
+        )
+
+    def test_get_python_error_text(self):
+        """Error text contains neither the code nor the secrets"""
+
+        def get_error_text(code):
+            try:
+                safe_eval(code, {}, mode="exec", nocopy=True)
+            except Exception as error:
+                return self.Key._get_python_error_text(error, code, ["top\nsecret"])
+            self.fail("The code must raise an exception")
+
+        assign = "secret = 'top\\nsecret'\n"
+        for code, expected in (
+            ("{}['nokey']", "KeyError: 'nokey'"),
+            ("raise Exception('bad ' + secret)", "Exception: bad *****"),
+            ("raise Exception(secret, 'bad')", "Exception: ('*****', 'bad')"),
+            ("{}[secret]", "KeyError: '*****'"),
+            ("import os", "forbidden opcode(s) in <code>: IMPORT_NAME"),
+            (
+                "secret.__class__",
+                "Access to forbidden name '__class__' (<code>)",
+            ),
+            ("1/0", "division by zero"),
+            ("a b", "invalid syntax (, line 2)"),
+        ):
+            with self.subTest(code=code):
+                self.assertEqual(get_error_text(assign + code), expected)
+
+        # The error of the cleaning itself must not have the original one
+        # as a context: nothing is raised
+        error = ValueError("top\nsecret")
+        self.assertEqual(
+            self.Key._get_python_error_text(error, "code", [1]), "ValueError"
+        )
+
+        # The context of an exception can be unrelated to the code
+        try:
+            raise ValueError("unrelated")
+        except ValueError:
+            self.assertEqual(
+                get_error_text("a.__class__"),
+                "Access to forbidden name '__class__' (<code>)",
+            )
 
     def test_user_access(self):
         """Test that regular users have no access to keys"""
