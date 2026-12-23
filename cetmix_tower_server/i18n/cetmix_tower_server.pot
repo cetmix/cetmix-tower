@@ -409,6 +409,13 @@ msgid "A jet cannot depend on itself!"
 msgstr ""
 
 #. module: cetmix_tower_server
+#. odoo-python
+#: code:addons/cetmix_tower_server/models/cx_tower_key_value.py:0
+msgid ""
+"A secret value that belongs to a jet cannot belong to a server or a partner"
+msgstr ""
+
+#. module: cetmix_tower_server
 #: model:ir.model.constraint,message:cetmix_tower_server.constraint_cx_tower_jet_template_dependency_unique_template_dependency
 msgid "A template can only depend on another template once!"
 msgstr ""
@@ -3208,6 +3215,13 @@ msgid "Icon to indicate an exception activity."
 msgstr ""
 
 #. module: cetmix_tower_server
+#: model:ir.model.fields,help:cetmix_tower_server.field_cx_tower_command_log__secret_scope
+msgid ""
+"Ids of the server, partner and jet used to resolve secrets when the command "
+"was started"
+msgstr ""
+
+#. module: cetmix_tower_server
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_command__if_file_exists
 msgid "If File Exists"
 msgstr ""
@@ -3476,6 +3490,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_jet_dependency__jet_id
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_jet_template_dependency__template_id
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_jet_waypoint__jet_id
+#: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_key_value__jet_id
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_plan_log__jet_id
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_server_log__jet_id
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_variable_value__jet_id
@@ -3693,6 +3708,12 @@ msgstr ""
 
 #. module: cetmix_tower_server
 #. odoo-python
+#: code:addons/cetmix_tower_server/tests/test_jet.py:0
+msgid "Jet deletion failed"
+msgstr ""
+
+#. module: cetmix_tower_server
+#. odoo-python
 #: code:addons/cetmix_tower_server/models/cx_tower_jet.py:0
 msgid "Jet dependencies are not satisfied"
 msgstr ""
@@ -3798,6 +3819,13 @@ msgstr ""
 #. module: cetmix_tower_server
 #: model:ir.model.fields,help:cetmix_tower_server.field_cx_tower_jet_waypoint__jet_id
 msgid "Jet this waypoint belongs to"
+msgstr ""
+
+#. module: cetmix_tower_server
+#: model:ir.model.fields,help:cetmix_tower_server.field_cx_tower_key_value__jet_id
+msgid ""
+"Jet to which the key belongs. A jet value cannot belong to a server or a "
+"partner"
 msgstr ""
 
 #. module: cetmix_tower_server
@@ -4455,6 +4483,12 @@ msgid "No Template"
 msgstr ""
 
 #. module: cetmix_tower_server
+#. odoo-python
+#: code:addons/cetmix_tower_server/models/cetmix_tower.py:0
+msgid "No jet found for the provided reference."
+msgstr ""
+
+#. module: cetmix_tower_server
 #: model_terms:ir.actions.act_window,help:cetmix_tower_server.action_cx_tower_jet_request
 msgid "No jet requests found"
 msgstr ""
@@ -4675,6 +4709,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/cetmix_tower_server/tests/test_variable.py:0
 msgid "Only one global value can be defined for variable 'meme'"
+msgstr ""
+
+#. module: cetmix_tower_server
+#. odoo-python
+#: code:addons/cetmix_tower_server/models/cx_tower_key_value.py:0
+msgid "Only one secret value can be defined for a jet"
 msgstr ""
 
 #. module: cetmix_tower_server
@@ -5845,6 +5885,11 @@ msgid "Secret"
 msgstr ""
 
 #. module: cetmix_tower_server
+#: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_command_log__secret_scope
+msgid "Secret Scope"
+msgstr ""
+
+#. module: cetmix_tower_server
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_key_value__secret_value
 msgid "Secret Value"
 msgstr ""
@@ -5858,10 +5903,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_command__secret_ids
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_file__secret_ids
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_file_template__secret_ids
+#: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_jet__secret_ids
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_key_mixin__secret_ids
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_cx_tower_server__secret_ids
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_res_partner__secret_ids
 #: model:ir.model.fields,field_description:cetmix_tower_server.field_res_users__secret_ids
+#: model_terms:ir.ui.view,arch_db:cetmix_tower_server.cx_tower_jet_view_form
 #: model_terms:ir.ui.view,arch_db:cetmix_tower_server.cx_tower_server_view_form
 #: model_terms:ir.ui.view,arch_db:cetmix_tower_server.view_res_partner_form_inherit_cetmix_tower
 msgid "Secrets"
@@ -6820,7 +6867,7 @@ msgstr ""
 
 #. module: cetmix_tower_server
 #: model:ir.model.fields,help:cetmix_tower_server.field_cx_tower_key_value__is_global
-msgid "This value is applicable to all servers and partners"
+msgid "This value is applicable to all servers, partners and jets"
 msgstr ""
 
 #. module: cetmix_tower_server
