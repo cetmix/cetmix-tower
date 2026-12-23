@@ -935,6 +935,33 @@ class TestJetGitProject(CommonTest, TestTowerJetsCommon):
                 git_repo_lines=[self._repo_line(self.repo_cetmix_tower)],
             )
 
+    def test_failed_orphan_deletion_keeps_jet(self):
+        """A failed project deletion keeps the Jet and its secret values."""
+        jet = self.jet_template_sample.create_jet(
+            self.server_test_1,
+            name="Failed Orphan Jet",
+            git_repo_lines=[self._repo_line(self.repo_cetmix_tower)],
+        )
+        key = self.env["cx.tower.key"].create(
+            {"name": "Orphan Jet Secret", "key_type": "s"}
+        )
+        value = self.env["cx.tower.key.value"].create(
+            {"key_id": key.id, "jet_id": jet.id, "secret_value": "jet"}
+        )
+        # `assertRaises` is not used: it rolls back to its own savepoint
+        error = None
+        with patch.object(
+            type(self.GitProject), "unlink", side_effect=ValidationError("No")
+        ):
+            try:
+                jet.unlink()
+            except ValidationError as e:
+                error = e
+        self.assertTrue(error)
+        self.assertTrue(jet.exists())
+        self.assertTrue(value.exists())
+        self.assertEqual(value._get_secret_value("secret_value"), "jet")
+
     def test_relink_and_orphan(self):
         jet = self.jet_template_sample.create_jet(
             self.server_test_1,
