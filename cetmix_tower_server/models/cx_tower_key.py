@@ -1,8 +1,11 @@
 # Copyright (C) 2022 Cetmix OÜ
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+import ast
+import contextlib
 import io
 import logging
+import re
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
@@ -348,6 +351,7 @@ class CxTowerKey(models.Model):
 
         Returns:
             Dict(): 'code': Command text, 'key_values': List of key values
+                as they are stored, also in pythonic mode
         """
 
         # No need to search if code is too short
@@ -365,18 +369,19 @@ class CxTowerKey(models.Model):
         for key_string in key_strings:
             # Replace key including key terminator
             key_value = self._parse_key_string(key_string, **kwargs)
+
+            # Save the stored key value if not saved yet
+            if key_value and key_value not in key_values:
+                key_values.append(key_value)
+
             if pythonic_mode and key_value:
-                # save key value as string in pythonic mode
+                # put key value into the code as string in pythonic mode
                 key_value = f'"{key_value}"'
                 # Escape newline characters to ensure the key value remains
                 # a valid single-line string. This prevents syntax errors
                 # when the string is used in contexts where unescaped
                 # newlines would break Python syntax or evaluation logic.
                 key_value = key_value.replace("\n", "\\n")
-
-            # Save key value if not saved yet
-            if key_value and key_value not in key_values:
-                key_values.append(key_value)
 
             # Handle False and None values
             if not key_value:
@@ -385,6 +390,33 @@ class CxTowerKey(models.Model):
             # Replace key with value
             code = code.replace(key_string, key_value)
 
+        return {"code": code, "key_values": key_values}
+
+    def _parse_python_code_and_return_key_values(self, code, **kwargs):
+        """Parse Python code twice, returning key values of both passes.
+
+        The second pass resolves the references that are inside
+        the secret values put into the code by the first one.
+
+        Args:
+            code (Text): Python code to process
+            kwargs (dict): optional arguments
+
+        Returns:
+            Dict(): 'code': Python code, 'key_values': List of key values
+                as they are stored
+        """
+        key_values = []
+        for _pass in range(2):
+            parsed = self._parse_code_and_return_key_values(
+                code, pythonic_mode=True, **kwargs
+            )
+            code = parsed["code"]
+            key_values += [
+                key_value
+                for key_value in parsed["key_values"] or []
+                if key_value not in key_values
+            ]
         return {"code": code, "key_values": key_values}
 
     def _parse_code(self, code, **kwargs):
@@ -632,18 +664,167 @@ class CxTowerKey(models.Model):
         if not key_values:
             return code
 
-        # Replace keys with values
-        for key_value in key_values:
-            # If key_value includes quotes, remove them for the replacement
-            key_value = key_value.strip('"')
-            # Replace key including key terminator
-            code = code.replace(key_value, self.SECRET_VALUE_PLACEHOLDER)
-            # An escaped line break can be a real one in the code
-            code = code.replace(
-                key_value.replace("\\n", "\n"), self.SECRET_VALUE_PLACEHOLDER
-            )
+        return self._replace_forms_with_spoiler(
+            code, self._get_spoiler_forms(key_values)
+        )
 
-        return code
+    def _get_spoiler_forms(self, key_values):
+        """Get the texts to replace with spoiler, the longest ones first.
+
+        Use it together with `_replace_forms_with_spoiler()` to clean many texts:
+        composing the forms takes much longer than replacing them.
+
+        Args:
+            key_values (List): secret values
+
+        Returns:
+            List: all the forms the secret values can have in a text
+        """
+        forms = set()
+        for key_value in key_values or []:
+            forms |= self._get_key_value_forms(key_value)
+        # A secret can be a part of a longer one, so the longest go first
+        return sorted(forms, key=lambda form: (-len(form), form))
+
+    def _replace_forms_with_spoiler(self, code, forms):
+        """Replace the texts returned by `_get_spoiler_forms()` with spoiler.
+
+        Args:
+            code (Text): code to clean
+            forms (List): texts to replace
+
+        Returns:
+            Text: cleaned code
+        """
+        # Join at the end: a form can also match a part of the placeholder
+        parts = [code]
+        for form in forms:
+            parts = [piece for part in parts for piece in part.split(form)]
+        return self.SECRET_VALUE_PLACEHOLDER.join(parts)
+
+    def _get_key_value_forms(self, key_value):
+        """Get all the forms a secret value can have in a text.
+
+        Python code can receive a value that differs from the stored one,
+        and `repr()` rewrites line breaks, quotes, backslashes etc.
+
+        Args:
+            key_value (str): secret value as it is stored
+
+        Returns:
+            set: non-empty strings to look for
+        """
+        values = set()
+        bytes_values = set()
+        # Python writes doubled braces as single ones in an f-string
+        for value in (key_value, key_value.replace("{{", "{").replace("}}", "}")):
+            value_in_code = value.replace("\n", "\\n")
+            values.update(
+                (
+                    value,
+                    value.replace("\\n", "\n"),
+                    value_in_code,
+                    # Python reads a carriage return in the code as a line break
+                    value_in_code.replace("\r", "\n"),
+                    self._read_key_value_in_python(value_in_code) or "",
+                )
+            )
+            # Escape sequences in a bytes literal differ from the ones in a string
+            value_bytes = self._read_key_value_in_python(value_in_code, prefix="b")
+            if value_bytes:
+                bytes_values.add(value_bytes)
+                with contextlib.suppress(UnicodeDecodeError):
+                    values.add(value_bytes.decode())
+
+        # `surrogatepass`: a stored `\\ud800` is read as a lone surrogate
+        bytes_values.update(
+            value.encode("utf-8", errors="surrogatepass") for value in values
+        )
+
+        # `repr()` never escapes the parts between single quotes. It escapes
+        # single quotes only if there are double ones too, so take both variants.
+        repr_parts = [
+            [repr(part)[1:-1] for part in value.split("'")] for value in values
+        ] + [[repr(part)[2:-1] for part in value.split(b"'")] for value in bytes_values]
+        forms = set(values)
+        for parts in repr_parts:
+            forms.update(("'".join(parts), "\\'".join(parts)))
+        forms.discard("")
+        return forms
+
+    def _read_key_value_in_python(self, value_in_code, prefix=""):
+        """Read a secret value the way Python reads it in the code.
+
+        Args:
+            value_in_code (str): secret value as it is put into the code,
+                without the double quotes around it
+            prefix (str): prefix of the Python literal, "b" for bytes
+
+        Returns:
+            str | bytes | None: value received by the code,
+                None if Python cannot read it
+        """
+        # Characters that follow a backslash in the known escape sequences,
+        # except octal ones
+        known_escapes = "\n\r\\'\"abfnrtvx" + ("" if prefix else "uUN")
+
+        def fix_escape(match):
+            escape = match[1]
+            if escape is None:
+                # Single quote that is not escaped
+                return "\\'"
+            if escape[0] in "01234567":
+                char_code = int(escape, 8)
+                if char_code <= 0o377:
+                    return match[0]
+                if prefix:
+                    return f"\\x{char_code & 0o377:02x}"
+                return f"\\u{char_code:04x}"
+            if escape in known_escapes:
+                return match[0]
+            return f"\\{match[0]}"
+
+        # Python warns about unknown escape sequences and about octal ones
+        # above `\\377`. Write them in an equivalent way without a warning.
+        literal = re.sub(
+            r"\\([0-7]{1,3}|.)|'", fix_escape, f'"{value_in_code}"', flags=re.DOTALL
+        )
+        try:
+            return ast.literal_eval(f"{prefix}'''{literal}'''")[1:-1]
+        except (SyntaxError, ValueError):
+            return None
+
+    def _get_python_error_text(self, error, code, key_values):
+        """Get the text of a Python code error without the code and secrets.
+
+        `safe_eval` puts the entire code, including the secret values,
+        into the error text.
+
+        Args:
+            error (Exception): exception raised when running the code
+            code (Text): code passed to `safe_eval`
+            key_values (List): secret values to be cleaned from the text
+
+        Returns:
+            Text: error text that is safe to show. Only the exception type
+                if the text cannot be cleaned.
+        """
+        try:
+            text = str(error)
+            code_repr = repr(code)
+            if code and code_repr in text:
+                original_error = error.__context__
+                # The context can also be an unrelated exception that was being
+                # handled when the code was run.
+                if original_error is not None and text.startswith(repr(original_error)):
+                    text = f"{type(original_error).__name__}: {original_error}"
+                else:
+                    text = text.replace(code_repr, "<code>")
+            return self._replace_with_spoiler(text, key_values)
+        except Exception:
+            # An exception raised here would have the original one, which
+            # contains the code, as its context
+            return type(error).__name__
 
     def _set_secret_values(self, vals):
         """Set secret value.

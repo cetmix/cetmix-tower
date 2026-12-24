@@ -1,0 +1,1 @@
+Secrets with line breaks, quotes, backslashes or tabs are now masked in the results of Python commands in more cases, and a crash of a Python command shows only the error without the code. Rotate such secrets if they were used in Python commands: existing command logs can still contain them.

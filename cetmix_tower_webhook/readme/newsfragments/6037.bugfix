@@ -1,0 +1,1 @@
+Secrets are now masked in webhook responses and logs, sensitive headers and payload values are masked in the logs, and a crash of the webhook or authenticator code no longer returns the code to the caller. Rotate the secrets used in webhook and webhook authenticator code: earlier versions could return them to callers, and existing logs keep the old data until they are cleaned up.

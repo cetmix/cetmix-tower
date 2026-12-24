@@ -73,6 +73,42 @@ class TestTowerCommandWizard(TestTowerCommon):
         with self.assertRaises(ValidationError):
             test_wizard.run_command_on_server()
 
+    def test_python_command_error_with_secret(self):
+        """The wizard shows neither the code nor the secret when the code crashes"""
+        self.Key.create(
+            {
+                "name": "Wizard secret",
+                "reference": "WIZARD_SECRET",
+                "secret_value": "part_one'\npart_two",
+                "key_type": "s",
+            }
+        )
+        command = self.Command.create(
+            {
+                "name": "Crash with secret",
+                "action": "python_code",
+                "code": "raise Exception('bad ' + #!cxtower.secret.WIZARD_SECRET!#)",
+            }
+        )
+        self.add_to_group(self.user_bob, "cetmix_tower_base.group_root")
+        wizard = (
+            self.env["cx.tower.command.run.wizard"]
+            .with_user(self.user_bob)
+            .create(
+                {
+                    "server_ids": [(4, self.server_test_1.id)],
+                    "action": "python_code",
+                    "command_id": command.id,
+                }
+            )
+        )
+        wizard.run_command_in_wizard()
+        self.assertIn(
+            f"Exception: bad {self.Key.SECRET_VALUE_PLACEHOLDER}", wizard.result
+        )
+        self.assertNotIn("raise Exception", wizard.result)
+        self.assert_no_secret_parts(wizard.result)
+
     def test_run_command_on_server_access_rights(self):
         """Test access rights for executing command on server"""
 

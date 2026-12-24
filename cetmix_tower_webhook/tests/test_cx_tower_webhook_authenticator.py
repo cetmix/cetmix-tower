@@ -141,3 +141,9 @@ class TestCetmixTowerWebhookAuthenticator(CetmixTowerWebhookCommon):
         self.assertFalse(result["allowed"])
         self.assertIsNone(result.get("http_code"))
         self.assertIsNone(result.get("message"))
+
+    def test_direct_call_hides_secrets(self):
+        """`authenticate()` exposes neither the code nor the secrets"""
+        self._assert_direct_call_hides_secrets(
+            self.simple_authenticator, "authenticate", "Authentication code error"
+        )

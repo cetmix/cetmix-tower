@@ -11,6 +11,23 @@ from odoo.addons.base.tests.common import BaseCommon
 from ..models.constants import GENERAL_ERROR
 from ..ssh.ssh import SftpService, SSHConnection
 
+# Secret values that Python writes in a different way:
+# (value as it is stored, value as Python code receives it).
+# Every readable part of a secret contains "part_".
+SECRETS_REWRITTEN_BY_PYTHON = [
+    ("part_one\npart_two", "part_one\npart_two"),
+    ("part_one'part_two", "part_one'part_two"),
+    ("part_one\\wpart_two", "part_one\\wpart_two"),
+    ("part_one\tpart_two", "part_one\tpart_two"),
+    ("part_one\\tpart_two", "part_one\tpart_two"),
+    ("part_one\\\\part_two", "part_one\\part_two"),
+    ("part_one\\x41part_two", "part_oneApart_two"),
+    ("part_one\\777part_two", "part_one\u01ffpart_two"),
+    ('part_one\\"part_two', 'part_one"part_two'),
+    ("part_one\u00e9part_two", "part_one\u00e9part_two"),
+    ("part_one'\\w\npart_two", "part_one'\\w\npart_two"),
+]
+
 
 class TestTowerCommon(BaseCommon):
     """
@@ -525,6 +542,10 @@ class TestTowerCommon(BaseCommon):
         if values:
             records.write(values)
             records.invalidate_recordset(values.keys())
+
+    def assert_no_secret_parts(self, text):
+        """No part of `SECRETS_REWRITTEN_BY_PYTHON` is readable in the text"""
+        self.assertNotIn("part_", text or "")
 
     def _patch_defer_handlers(self, handlers):
         """Replace ``_get_command_defer_handlers`` with a fixed list.

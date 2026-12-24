@@ -496,6 +496,11 @@ selected authenticator. In case of successful authentication webhook
 code is run. Each webhook call is logged. Logs are available under the
 “Cetmix Tower &gt; Logs &gt; Webhook Calls” menu or under the “Logs” button
 directly in the Webhook.</p>
+<p>Values of sensitive headers and payload keys, such as <tt class="docutils literal">Authorization</tt>,
+<tt class="docutils literal">Cookie</tt> or <tt class="docutils literal">password</tt>, and the secrets used in the webhook and
+authenticator code are shown as <tt class="docutils literal"><span class="pre">*****</span></tt> in the logs. If the code
+crashes, the caller gets only the generic <tt class="docutils literal">Webhook error</tt> message. The
+error itself is available in the log.</p>
 <p>Please refer to the <a class="reference external" href="https://tower.cetmix.com">official
 documentation</a> for detailed usage
 instructions.</p>
